@@ -40,7 +40,7 @@ def create_app(folder=None, key=None):
     store = Store(folder, key or signing_key(folder))
     app = Flask(__name__, static_folder=str(HERE / "static"), static_url_path="/static")
     app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
-    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # Render ends HTTPS for us
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)  # Render ends HTTPS for us
     app.store = store
 
     def body():
@@ -188,11 +188,16 @@ def create_app(folder=None, key=None):
     return app
 
 
+# Render's proxy adds a header saying the visitor came over HTTPS. Waitress throws that
+# header away unless told not to, and then the QR code would say http.
+WAITRESS = {"threads": 8, "clear_untrusted_proxy_headers": False}
+
+
 def main():
     from waitress import serve      # same server on Windows and on Render
     port = int(os.environ.get("PORT", 1914))
     print(f"War Bank is open at http://localhost:{port}")
-    serve(create_app(), host="0.0.0.0", port=port, threads=8)
+    serve(create_app(), host="0.0.0.0", port=port, **WAITRESS)
 
 
 if __name__ == "__main__":

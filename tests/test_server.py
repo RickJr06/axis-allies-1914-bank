@@ -6,10 +6,13 @@ import json
 import tempfile
 import threading
 import unittest
+import urllib.request
 import uuid
 
+import waitress
+
 from bank import engine
-from bank.server import create_app
+from bank.server import WAITRESS, create_app
 
 
 class Phone:
@@ -179,6 +182,20 @@ class ServerTest(unittest.TestCase):
         r = ann.http.get(f"/api/games/{ann.save['code']}", headers={"Accept-Encoding": "gzip"})
         self.assertEqual(r.headers["Content-Encoding"], "gzip")
         self.assertEqual(json.loads(gzip.decompress(r.data))["game"]["code"], ann.save["code"])
+
+    def test_qr_code_is_https_behind_the_proxy(self):
+        """Runs the real web server, because that's where the header used to get lost."""
+        app, ann, _ = self.table()
+        server = waitress.create_server(app, host="127.0.0.1", port=0, **WAITRESS)
+        threading.Thread(target=server.run, daemon=True).start()
+        self.addCleanup(server.close)
+        path = f"/api/games/{ann.save['code']}/qr.svg"
+        request = urllib.request.Request(f"http://127.0.0.1:{server.effective_port}{path}",
+                                         headers={"Host": "bank.example", "X-Forwarded-Proto": "https"})
+        with urllib.request.urlopen(request, timeout=5) as answer:
+            got = answer.read()
+        self.assertEqual(got, ann.http.get(path, base_url="https://bank.example").data)
+        self.assertNotEqual(got, ann.http.get(path, base_url="http://bank.example").data)
 
     def test_server_rolls_the_submarine_dice(self):
         _, ann, _ = self.table()
