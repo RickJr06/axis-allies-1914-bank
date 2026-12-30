@@ -2,6 +2,8 @@
 
 A shared treasury for **Axis & Allies: WWI 1914**. Everyone at the table opens it on their own phone, and it keeps track of every power's IPCs, income and territory so nobody has to be the banker with a sheet of paper.
 
+**Play at https://war-bank-1914.onrender.com** (the first visit after a quiet spell takes about a minute to wake up).
+
 It handles the money only. You still need the board game for the map, the units and the fighting.
 
 ## At the table
