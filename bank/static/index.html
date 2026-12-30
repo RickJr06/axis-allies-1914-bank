@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>War Bank 1914</title>
+<meta name="description" content="A shared treasury for Axis &amp; Allies: WWI 1914. Track every power's IPCs from your phone.">
+<meta name="theme-color" content="#16211c">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/league-gothic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-stage="door" data-tab="turn">
+<header id="top"></header>
+<main id="main">
+  <section id="turn" class="panel" aria-label="Turn"></section>
+  <section id="map" class="panel" aria-label="Map">
+    <div class="map-tools" id="map-tools"></div>
+    <div id="map-list"></div>
+  </section>
+  <section id="powers" class="panel" aria-label="Powers"></section>
+  <section id="ledger" class="panel" aria-label="Ledger"></section>
+</main>
+<nav id="tabs" aria-label="Views"></nav>
+<dialog id="sheet"></dialog>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">War Bank needs JavaScript turned on.</p></noscript>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
